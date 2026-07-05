@@ -1,0 +1,48 @@
+import { RiCloseLine } from "react-icons/ri";
+import { MODAL_ICONS } from "../constants";
+import type { ModalType } from "../types";
+
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  message: string;
+  type: ModalType;
+}
+
+export function Modal({ isOpen, onClose, title, message, type }: ModalProps) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative bg-white border-2 border-slate-800 max-w-md w-full">
+        <div className="border-b-2 border-slate-800 p-4 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            {MODAL_ICONS[type]}
+            <h3 className="font-mono font-black text-sm uppercase tracking-wider">
+              {title}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 hover:bg-slate-100 transition-colors"
+          >
+            <RiCloseLine size={20} />
+          </button>
+        </div>
+        <div className="p-6">
+          <p className="font-mono text-sm text-slate-600">{message}</p>
+        </div>
+        <div className="border-t-2 border-slate-800 p-4 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-6 py-2 bg-slate-900 text-white font-mono text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
