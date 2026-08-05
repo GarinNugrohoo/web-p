@@ -4,8 +4,8 @@ import { useNavigate } from "react-router";
 import { Sidebar } from "../components/panitia/sideBar";
 import { DataPeserta } from "../components/panitia/DataPeserta/index";
 import { GenerateKode } from "../components/panitia/GenerateKode/index";
-import { DataKandidat } from "../components/panitia/DataKandidat";
-import { GenerateKandidat } from "../components/panitia/GenerateKandidat";
+import { DataKandidat } from "../components/panitia/DataKandidat/index";
+import { GenerateKandidat } from "../components/panitia/GenerateKandidat/index";
 
 // Daftar menu yang valid
 const VALID_MENUS = [
@@ -14,7 +14,6 @@ const VALID_MENUS = [
   "kandidat",
   "generate-kandidat",
   "statistik",
-  "pengaturan",
 ] as const;
 
 type ValidMenu = (typeof VALID_MENUS)[number];
@@ -72,14 +71,6 @@ export function PanitiaDashboardPage() {
           <div className="flex items-center justify-center py-20">
             <p className="text-slate-400 font-mono text-sm">
               📊 FITUR STATISTIK SEDANG DALAM PENGEMBANGAN
-            </p>
-          </div>
-        );
-      case "pengaturan":
-        return (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-slate-400 font-mono text-sm">
-              ⚙️ FITUR PENGATURAN SEDANG DALAM PENGEMBANGAN
             </p>
           </div>
         );

@@ -1,4 +1,3 @@
-// src/components/panitia/DataKandidat.tsx
 import { useState, useEffect, useRef } from "react";
 import {
   RiRefreshLine,
@@ -34,41 +33,19 @@ interface ModalProps {
   type: "success" | "error" | "info" | "warning";
 }
 
-interface EditModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  kandidat: Kandidat | null;
-  allNomorUrut: number[];
-  onSave: (
-    kandidatId: number,
-    updatedData: Partial<Kandidat> & { password_baru?: string },
-    fileImage: string | null,
-  ) => Promise<void>;
-}
-
-// ─────────────────────────────────────────────
-// HELPERS – misi parsing & serializing
-// ─────────────────────────────────────────────
-
 const parseMisiToArray = (raw: string): string[] => {
   if (!raw || !raw.trim()) return [];
-
   let s = raw.trim();
-
   if (s.startsWith("[")) {
     try {
       const parsed = JSON.parse(s);
       if (Array.isArray(parsed)) {
         return parsed.map((m) => String(m).trim()).filter(Boolean);
       }
-    } catch {
-      // bukan JSON valid, lanjut ke fallback
-    }
+    } catch {}
     s = s.replace(/^\[+/, "").replace(/\]+$/, "").trim();
   }
-
   s = s.replace(/^"+/, "").replace(/"+$/, "").trim();
-
   const separators = ["||", "---", "\n"];
   for (const sep of separators) {
     if (s.includes(sep)) {
@@ -78,7 +55,6 @@ const parseMisiToArray = (raw: string): string[] => {
         .filter(Boolean);
     }
   }
-
   return s ? [s] : [];
 };
 
@@ -88,9 +64,6 @@ const serializeMisi = (arr: string[]): string =>
     .filter(Boolean)
     .join(" || ");
 
-// ─────────────────────────────────────────────
-// Modal Component
-// ─────────────────────────────────────────────
 const Modal = ({ isOpen, onClose, title, message, type }: ModalProps) => {
   if (!isOpen) return null;
 
@@ -135,9 +108,6 @@ const Modal = ({ isOpen, onClose, title, message, type }: ModalProps) => {
   );
 };
 
-// ─────────────────────────────────────────────
-// Delete Modal Component
-// ─────────────────────────────────────────────
 const DeleteModal = ({
   isOpen,
   onClose,
@@ -171,7 +141,6 @@ const DeleteModal = ({
             <RiCloseLine size={20} />
           </button>
         </div>
-
         <div className="p-6 space-y-4">
           <div className="bg-red-50 border border-red-200 p-3 flex gap-3">
             <RiErrorWarningLine
@@ -187,7 +156,6 @@ const DeleteModal = ({
               </p>
             </div>
           </div>
-
           <div className="bg-slate-50 border border-slate-200 p-3">
             <p className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">
               Kandidat yang akan dihapus
@@ -196,12 +164,10 @@ const DeleteModal = ({
               #{kandidat.nomor_urut} - {kandidat.nama_kandidat}
             </p>
           </div>
-
           <p className="text-[11px] font-mono text-slate-600">
             Apakah Anda yakin ingin menghapus kandidat ini?
           </p>
         </div>
-
         <div className="border-t-2 border-slate-800 p-4 flex justify-end gap-3">
           <button
             onClick={onClose}
@@ -228,16 +194,23 @@ const DeleteModal = ({
   );
 };
 
-// ─────────────────────────────────────────────
-// Edit Modal Component
-// ─────────────────────────────────────────────
 const EditModal = ({
   isOpen,
   onClose,
   kandidat,
   allNomorUrut,
   onSave,
-}: EditModalProps) => {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  kandidat: Kandidat | null;
+  allNomorUrut: number[];
+  onSave: (
+    kandidatId: number,
+    updatedData: Record<string, any>,
+    fileImage: string | null,
+  ) => Promise<void>;
+}) => {
   const [nomorUrut, setNomorUrut] = useState<number | "">("");
   const [namaKandidat, setNamaKandidat] = useState("");
   const [username, setUsername] = useState("");
@@ -245,25 +218,15 @@ const EditModal = ({
   const [misiArray, setMisiArray] = useState<string[]>([]);
   const [passwordBaru, setPasswordBaru] = useState("");
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [nomorUrutError, setNomorUrutError] = useState<string | null>(null);
-
-  const originalRef = useRef<{
-    nomor_urut: number;
-    nama_kandidat: string;
-    username: string;
-    visi: string;
-    misi: string;
-  } | null>(null);
+  const originalRef = useRef<any>(null);
 
   useEffect(() => {
     if (!kandidat) return;
-
     const parsedMisi = parseMisiToArray(kandidat.misi);
-
     setNomorUrut(kandidat.nomor_urut);
     setNamaKandidat(kandidat.nama_kandidat);
     setUsername(kandidat.username || "");
@@ -274,7 +237,6 @@ const EditModal = ({
     setImageBase64(null);
     setImagePreview(kandidat.image_kandidat || null);
     setNomorUrutError(null);
-
     originalRef.current = {
       nomor_urut: kandidat.nomor_urut,
       nama_kandidat: kandidat.nama_kandidat,
@@ -300,7 +262,6 @@ const EditModal = ({
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
     if (!validTypes.includes(file.type)) {
       alert("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.");
@@ -310,7 +271,6 @@ const EditModal = ({
       alert("Ukuran file maksimal 2MB.");
       return;
     }
-
     const reader = new FileReader();
     reader.onloadend = () => {
       const b64 = reader.result as string;
@@ -342,7 +302,6 @@ const EditModal = ({
 
     const orig = originalRef.current!;
     const currentMisiSerialized = serializeMisi(misiArray);
-
     const payload: Record<string, any> = {};
 
     if (Number(nomorUrut) !== orig.nomor_urut)
@@ -392,7 +351,6 @@ const EditModal = ({
             <RiCloseLine size={20} />
           </button>
         </div>
-
         <div className="p-6 space-y-5">
           <div>
             <label className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider block mb-1">
@@ -476,7 +434,6 @@ const EditModal = ({
             <label className="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider block mb-2">
               MISI
             </label>
-
             <div className="space-y-2">
               {misiArray.map((misi, idx) => (
                 <div key={idx} className="flex gap-2 items-start">
@@ -501,7 +458,6 @@ const EditModal = ({
                 </div>
               ))}
             </div>
-
             <button
               type="button"
               onClick={handleAddMisi}
@@ -509,7 +465,6 @@ const EditModal = ({
             >
               <RiAddLine size={13} /> TAMBAH MISI
             </button>
-
             <p className="text-[9px] font-mono text-slate-400 mt-1">
               Tiap baris = 1 poin misi yang ditampilkan di halaman voting
             </p>
@@ -598,9 +553,6 @@ const EditModal = ({
   );
 };
 
-// ─────────────────────────────────────────────
-// Detail Modal Component
-// ─────────────────────────────────────────────
 const DetailModal = ({
   isOpen,
   onClose,
@@ -611,7 +563,6 @@ const DetailModal = ({
   kandidat: Kandidat | null;
 }) => {
   if (!isOpen || !kandidat) return null;
-
   const misiList = parseMisiToArray(kandidat.misi);
 
   return (
@@ -632,7 +583,6 @@ const DetailModal = ({
             <RiCloseLine size={20} />
           </button>
         </div>
-
         <div className="p-6 space-y-4">
           <div className="flex justify-center">
             <div className="w-32 h-40 border-2 border-slate-800 overflow-hidden bg-slate-100">
@@ -643,7 +593,6 @@ const DetailModal = ({
               />
             </div>
           </div>
-
           <div className="grid grid-cols-2 gap-2 text-center">
             <div className="border-2 border-slate-800 p-3">
               <p className="text-[9px] font-mono text-slate-400 uppercase">
@@ -662,21 +611,18 @@ const DetailModal = ({
               </p>
             </div>
           </div>
-
           <div>
             <p className="text-[11px] font-mono font-bold text-slate-700 uppercase tracking-wider">
               Nama Kandidat
             </p>
             <p className="font-mono text-sm">{kandidat.nama_kandidat}</p>
           </div>
-
           <div>
             <p className="text-[11px] font-mono font-bold text-slate-700 uppercase tracking-wider">
               Username
             </p>
             <p className="font-mono text-sm">{kandidat.username || "-"}</p>
           </div>
-
           <div>
             <p className="text-[11px] font-mono font-bold text-slate-700 uppercase tracking-wider">
               Visi
@@ -685,7 +631,6 @@ const DetailModal = ({
               {kandidat.visi || "-"}
             </p>
           </div>
-
           <div>
             <p className="text-[11px] font-mono font-bold text-slate-700 uppercase tracking-wider mb-1">
               Misi
@@ -704,7 +649,6 @@ const DetailModal = ({
             )}
           </div>
         </div>
-
         <div className="border-t-2 border-slate-800 p-4 flex justify-end">
           <button
             onClick={onClose}
@@ -718,9 +662,6 @@ const DetailModal = ({
   );
 };
 
-// ─────────────────────────────────────────────
-// Status Message Component
-// ─────────────────────────────────────────────
 const StatusMessage = ({
   message,
   type,
@@ -756,9 +697,6 @@ const StatusMessage = ({
   );
 };
 
-// ─────────────────────────────────────────────
-// Main Component
-// ─────────────────────────────────────────────
 export function DataKandidat() {
   const [kandidats, setKandidats] = useState<Kandidat[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -860,7 +798,6 @@ export function DataKandidat() {
         { id: kandidatId, ...updatedData },
         fileImage || "",
       );
-
       if (response?.success || response?.data) {
         await fetchKandidats();
         showStatusMessage("Kandidat berhasil diupdate", "success");
@@ -883,11 +820,9 @@ export function DataKandidat() {
 
   const handleDeleteKandidat = async () => {
     if (!selectedKandidat) return;
-
     setIsDeleting(true);
     try {
       const response = await kandidatApi.deleteId(selectedKandidat.id);
-
       if (response?.success || response?.data) {
         await fetchKandidats();
         showStatusMessage(
@@ -946,7 +881,6 @@ export function DataKandidat() {
         onDelete={handleDeleteKandidat}
         isDeleting={isDeleting}
       />
-
       {statusMessage && (
         <StatusMessage
           message={statusMessage.message}
@@ -955,7 +889,6 @@ export function DataKandidat() {
         />
       )}
 
-      {/* Header */}
       <div className="border-b-2 border-slate-800 pb-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -963,10 +896,9 @@ export function DataKandidat() {
               DATA KANDIDAT
             </h3>
             <p className="text-xs font-mono text-slate-400 mt-1 uppercase">
-              G-VOTE Candidate Management System // Monitoring perolehan suara
+              G-VOTE Candidate Management System
             </p>
           </div>
-
           <div className="flex items-center gap-3">
             <button
               onClick={fetchKandidats}
@@ -978,7 +910,6 @@ export function DataKandidat() {
                 {isLoadingData ? "LOADING..." : "REFRESH"}
               </span>
             </button>
-
             <div className="relative">
               <RiSearchLine
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
@@ -996,7 +927,6 @@ export function DataKandidat() {
         </div>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "TOTAL KANDIDAT", value: kandidats.length },
@@ -1025,7 +955,6 @@ export function DataKandidat() {
         ))}
       </div>
 
-      {/* Table */}
       <div className="border-2 border-slate-800 bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -1040,9 +969,7 @@ export function DataKandidat() {
                 ].map((h) => (
                   <th
                     key={h}
-                    className={`px-4 py-3 text-[10px] font-mono font-black text-slate-600 uppercase tracking-wider ${
-                      h === "AKSI" ? "text-center" : "text-left"
-                    }`}
+                    className={`px-4 py-3 text-[10px] font-mono font-black text-slate-600 uppercase tracking-wider ${h === "AKSI" ? "text-center" : "text-left"}`}
                   >
                     {h}
                   </th>
@@ -1095,7 +1022,7 @@ export function DataKandidat() {
                             style={{ width: `${persentase}%` }}
                           />
                         </div>
-                        <span className="text-xs font-mono font-bold text-slate-600 min-w-11.25">
+                        <span className="text-xs font-mono font-bold text-slate-600 min-w-[45px]">
                           {persentase.toFixed(1)}%
                         </span>
                       </div>
@@ -1140,7 +1067,6 @@ export function DataKandidat() {
             </tbody>
           </table>
         </div>
-
         {filteredKandidats.length === 0 && (
           <div className="py-12 text-center">
             <p className="text-slate-400 text-sm font-mono">
@@ -1148,7 +1074,6 @@ export function DataKandidat() {
             </p>
           </div>
         )}
-
         <div className="px-4 py-3 bg-slate-50 border-t-2 border-slate-800 flex justify-between items-center">
           <p className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
             Total: {kandidats.length} kandidat

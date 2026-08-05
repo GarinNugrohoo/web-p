@@ -75,6 +75,7 @@ export function KandidatDashboardPage() {
     };
   }, []);
 
+  // ── PERBAIKAN: Parse misi dari string dengan separator "||" ──
   const parseMisiFromString = useCallback((misi: unknown): string[] => {
     if (!misi) return [];
 
@@ -86,8 +87,17 @@ export function KandidatDashboardPage() {
     }
 
     if (typeof misi === "string") {
-      let cleanMisi = misi;
+      // Coba parse sebagai JSON dulu (untuk backward compatibility)
+      try {
+        const parsed = JSON.parse(misi);
+        if (Array.isArray(parsed)) {
+          return parsed.map((m) => String(m).trim()).filter(Boolean);
+        }
+      } catch {
+        // Bukan JSON, lanjut ke parsing string biasa
+      }
 
+      let cleanMisi = misi;
       if (cleanMisi.startsWith('["') && cleanMisi.endsWith('"]')) {
         cleanMisi = cleanMisi.slice(2, -2);
       } else if (cleanMisi.startsWith("[") && cleanMisi.endsWith("]")) {
@@ -96,6 +106,7 @@ export function KandidatDashboardPage() {
         cleanMisi = cleanMisi.slice(1, -1);
       }
 
+      // Parse dengan separator "||"
       if (cleanMisi.includes("||")) {
         return cleanMisi
           .split("||")
@@ -295,6 +306,7 @@ export function KandidatDashboardPage() {
     [],
   );
 
+  // ── PERBAIKAN: Handle update dengan format yang benar ──
   const handleUpdate = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -316,11 +328,12 @@ export function KandidatDashboardPage() {
         setIsSaving(true);
         setError(null);
 
+        // ── PERBAIKAN: Kirim misi sebagai string dengan separator "||" ──
         const payload = {
           nama_kandidat: formData.nama,
-          nomor_urut: nomorUrut,
+          // nomor_urut tidak perlu dikirim karena tidak bisa diubah
           visi: formData.visi,
-          misi: convertMisiToString(validMisi),
+          misi: convertMisiToString(validMisi), // "Misi 1 || Misi 2"
         };
 
         const fileGambar = formData.fotoFile || "";
@@ -388,7 +401,7 @@ export function KandidatDashboardPage() {
 
   return (
     <div className="h-screen w-full bg-[#fcfcfc] text-[#1a1a1a] font-sans antialiased overflow-hidden flex flex-col">
-      {/* Header */}
+      {/* Header - Sama seperti sebelumnya */}
       <header className="h-16 px-4 md:px-12 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-1.5 h-5 bg-slate-900 rounded-full"></div>
@@ -404,7 +417,6 @@ export function KandidatDashboardPage() {
           >
             <RiFileListLine size={20} />
           </button>
-
           <button
             onClick={handleRefreshData}
             disabled={isRefreshing || isSaving}
@@ -442,7 +454,7 @@ export function KandidatDashboardPage() {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content - Sama seperti sebelumnya */}
       <main className="flex-1 flex flex-col md:grid md:grid-cols-12 overflow-hidden bg-[#f8f9fa]">
         {/* Form Editor */}
         <div className="md:col-span-7 lg:col-span-8 p-4 md:p-12 overflow-y-auto border-r border-slate-100 bg-white">
@@ -568,7 +580,6 @@ export function KandidatDashboardPage() {
                         placeholder={`Misi ${idx + 1}`}
                         disabled={isSaving}
                       />
-
                       {formData.misi.length > 1 && (
                         <button
                           type="button"
@@ -608,8 +619,9 @@ export function KandidatDashboardPage() {
           </div>
         </div>
 
-        {/* Live Preview Desktop */}
+        {/* Live Preview Desktop - Sama seperti sebelumnya */}
         <div className="hidden lg:flex lg:col-span-4 p-8 flex-col items-center justify-start overflow-y-auto bg-white border-l border-slate-100">
+          {/* ... konten preview sama ... */}
           <div className="sticky top-0 w-full flex flex-col items-center">
             <header className="mb-6 flex items-center gap-2 text-slate-400">
               <RiEyeLine size={16} />
@@ -690,6 +702,7 @@ export function KandidatDashboardPage() {
         </p>
       </footer>
 
+      {/* Modals - Sama seperti sebelumnya */}
       {/* Modal Sukses Update */}
       {showSuccessModal && (
         <div className="fixed inset-0 z-100 flex items-center justify-center p-6">

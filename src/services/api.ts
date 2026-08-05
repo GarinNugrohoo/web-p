@@ -191,9 +191,6 @@ export const kandidatApi = {
   updateData: async (dataKandidat: any, fileGambar: string | File | "") => {
     try {
       const formData = new FormData();
-
-      // Hanya append field yang benar-benar ada di payload (tidak undefined/null)
-      // Ini fix untuk panitia yang kirim diff-only, maupun kandidat yang kirim semua field
       const stringFields = [
         "nama_kandidat",
         "username",
@@ -206,18 +203,14 @@ export const kandidatApi = {
 
       for (const field of stringFields) {
         const val = dataKandidat[field];
-        // Hanya append kalau nilainya ada dan bukan undefined/null
         if (val !== undefined && val !== null) {
           formData.append(field, String(val));
         }
       }
 
-      // ID kandidat — wajib kalau dikirim dari panitia
       if (dataKandidat.id !== undefined && dataKandidat.id !== null) {
         formData.append("id", String(dataKandidat.id));
       }
-
-      // Gambar: bisa File object (dari kandidat) atau base64 string (dari panitia)
       if (fileGambar) {
         if (fileGambar instanceof File) {
           formData.append("image_kandidat", fileGambar);
@@ -225,7 +218,6 @@ export const kandidatApi = {
           typeof fileGambar === "string" &&
           fileGambar.startsWith("data:")
         ) {
-          // Panitia — konversi base64 ke Blob dulu sebelum append
           const [meta, base64Data] = fileGambar.split(",");
           const mimeType = meta.match(/:(.*?);/)?.[1] ?? "image/jpeg";
           const byteString = atob(base64Data);

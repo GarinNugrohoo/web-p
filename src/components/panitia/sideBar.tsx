@@ -6,7 +6,6 @@ import {
   RiTeamLine,
   RiAddCircleLine,
   RiBarChartLine,
-  RiSettings4Line,
   RiLogoutCircleLine,
   RiMenuLine,
   RiCloseLine,
@@ -32,11 +31,6 @@ const menuItems: MenuItem[] = [
     icon: <RiAddCircleLine size={18} />,
   },
   { id: "statistik", label: "Statistik", icon: <RiBarChartLine size={18} /> },
-  {
-    id: "pengaturan",
-    label: "Pengaturan",
-    icon: <RiSettings4Line size={18} />,
-  },
 ];
 
 interface SidebarProps {
